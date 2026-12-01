@@ -1,72 +1,17 @@
 import {Head, Html, Main, NextScript} from 'next/document';
-import Script from "next/script";
 
 export default function Document() {
   return (
     <Html lang="ru">
       <Head>
         <link rel="preconnect" href={process.env.API_HOST} crossOrigin="anonymous" />
-        <Script strategy="afterInteractive" id="google-tag-manager"
-                dangerouslySetInnerHTML={{
-                  __html: `
-                if (window) {
-                  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-                })(window,document,'script','dataLayer','GTM-KZX7JHJG');
-                }
-              `
-                }}
-        />
-        <Script strategy="afterInteractive" id="yandex-analytics"
-                dangerouslySetInnerHTML={{
-                  __html: `
-                if (window) {
-                  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-                 m[i].l=1*new Date();
-                 for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-                 k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-                 (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-              
-                 ym(96220740, "init", {
-                      webvisor:true,
-                      clickmap:true,
-                      accurateTrackBounce:true,
-                      trackLinks:true,
-                 });
-                }
-            `
-                }}
-        />
-        <Script strategy="afterInteractive" id="meta-pixel"
-                dangerouslySetInnerHTML={{
-                  __html: `
-               !function(f,b,e,v,n,t,s)
-                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                n.queue=[];t=b.createElement(e);t.async=!0;
-                t.src=v;s=b.getElementsByTagName(e)[0];
-                s.parentNode.insertBefore(t,s)}(window, document,'script',
-                'https://connect.facebook.net/en_US/fbevents.js');
-                fbq('init', '1184434382543279');
-                fbq('track', 'PageView');
-            `
-                }}
-        />
-        <Script strategy="afterInteractive" dangerouslySetInnerHTML={{
-          __html: `
-                var _mtm = window._mtm = window._mtm || [];
-                 _mtm.push({ 'mtm.startTime': (new Date().getTime()), 'event': 'mtm.Start' });
-                 (function () {
-                     var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
-                     g.src = 'https://stat1.clickfraud.ru/js/container_v5tvjjul.js'; s.parentNode.insertBefore(g, s);
-                 })();
-            `
-        }}/>
         <base href="/"></base>
-        <link rel="icon" href="images/icons/favicon.ico"/>
+        <link rel="icon" href="/favicon.ico" sizes="any"/>
+        <link rel="icon" type="image/png" sizes="32x32" href="/images/icons/favicon-32x32.png"/>
+        <link rel="icon" type="image/png" sizes="120x120" href="/images/icons/favicon-120x120.png"/>
+        <link rel="icon" type="image/png" sizes="192x192" href="/images/icons/icon-192.png"/>
+        <link rel="apple-touch-icon" sizes="180x180" href="/images/icons/apple-touch-icon.png"/>
+        <link rel="manifest" href="/site.webmanifest"/>
         {/* Сайт только светлый: без этого браузеры с авто-тёмным режимом
             (Chrome Auto Dark Mode) сами инвертируют страницу */}
         <meta name="color-scheme" content="light"/>

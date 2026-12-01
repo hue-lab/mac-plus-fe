@@ -10,6 +10,7 @@ import React from "react";
 import Head from 'next/head'
 import {useRouter} from 'next/router';
 import ServiceUnavailable from '~/components/features/service-unavailable';
+import MarketingScripts from '~/components/common/marketing-scripts';
 import {resolveLayoutData} from '~/utils/layout-data-cache';
 import {isTemporaryApiError} from '~/utils/endpoints/fetch-json';
 import {pageUrl} from '~/utils';
@@ -97,6 +98,7 @@ const App = ({Component, pageProps}) => {
 
   return (
     <Provider store={store}>
+      <MarketingScripts />
       <NextNProgress color="#007945" />
       <Head>
         <meta charSet="UTF-8"/>
