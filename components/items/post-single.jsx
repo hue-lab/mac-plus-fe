@@ -31,12 +31,12 @@ export default function PostSingle({ post, description, faq, fullPath }) {
     <main className="main skeleton-body">
       <Head>
         <title>{title}</title>
-        <meta property="og:title" content={title} />
-        <meta name="description" content={description} />
-        <meta property="og:description" content={description} />
-        <meta name="keywords" content={post.seo?.seoKeywords?.join(', ')} />
+        <meta property="og:title" key="og:title" content={title} />
+        <meta name="description" key="description" content={description} />
+        <meta property="og:description" key="og:description" content={description} />
+        <meta name="keywords" key="keywords" content={post.seo?.seoKeywords?.join(', ')} />
         <meta name="author" content={post.seo?.seoAuthor || 'Mac Plus'} />
-        {ogImage && <meta property="og:image" content={getImgPath(ogImage)} />}
+        {ogImage && <meta property="og:image" key="og:image" content={getImgPath(ogImage)} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(article, breadcrumbs, faq) }} />
       </Head>
 

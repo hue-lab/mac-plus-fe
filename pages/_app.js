@@ -108,11 +108,13 @@ const App = ({Component, pageProps}) => {
         <title>{layoutFields["main-seo-title"] || "Mac Plus"}</title>
         <meta
           property="og:title"
+          key="og:title"
           content={layoutFields["main-seo-title"] || "Mac Plus"}
         />
-        <meta name="keywords" content="React Template"/>
+        <meta name="keywords" key="keywords" content="React Template"/>
         <meta
           name="description"
+          key="description"
           content={
             layoutFields["main-seo-description"] ||
             "Интернет-магазин электроники в Беларуси"
@@ -120,6 +122,7 @@ const App = ({Component, pageProps}) => {
         />
         <meta
           property="og:description"
+          key="og:description"
           content={
             layoutFields["main-seo-description"] ||
             "Интернет-магазин электроники в Беларуси"

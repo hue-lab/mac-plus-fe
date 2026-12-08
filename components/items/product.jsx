@@ -231,11 +231,11 @@ export default function ProductItem({product, featured, deliveryMethods, seoFiel
     <main className="main single-product">
       <Head>
         <title>{interpolatedTitle}</title>
-        <meta property="og:title" content={interpolatedTitle}/>
-        <meta name="description" content={interpolatedDescription}/>
-        <meta property="og:description" content={interpolatedDescription}/>
-        <meta name="keywords" content={mainSeo?.keywords || product.seo?.seoKeywords?.join(', ')}/>
-        {ogImage && <meta property="og:image" content={getImgPath(ogImage.imageName)}/>}
+        <meta property="og:title" key="og:title" content={interpolatedTitle}/>
+        <meta name="description" key="description" content={interpolatedDescription}/>
+        <meta property="og:description" key="og:description" content={interpolatedDescription}/>
+        <meta name="keywords" key="keywords" content={mainSeo?.keywords || product.seo?.seoKeywords?.join(', ')}/>
+        {ogImage && <meta property="og:image" key="og:image" content={getImgPath(ogImage.imageName)}/>}
         {noindex && <meta name="robots" content="noindex" />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: structuredData(jsonLd, breadcrumbs)}}/>
       </Head>
