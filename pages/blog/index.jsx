@@ -36,13 +36,19 @@ export default function Classic({posts}) {
   const [perPage, setPerPage] = useState(showingCount);
   const totalPage = posts?.data ? parseInt(posts.metadata.lastPage) : 1;
 
+  const blogTitle = 'Блог Mac Plus — обзоры, новости и советы по технике Apple';
+  const blogDescription = 'Статьи, обзоры и полезные советы по выбору и использованию iPhone, MacBook, iPad, Apple Watch и аксессуаров Apple в блоге Mac Plus.';
+
   return (
     <main className="main skeleton-body">
       <Head>
-        <title>Mac Plus | Блог</title>
+        <title>{blogTitle}</title>
+        <meta property="og:title" content={blogTitle}/>
+        <meta name="description" content={blogDescription}/>
+        <meta property="og:description" content={blogDescription}/>
       </Head>
 
-      <h1 className="d-none">Mac Plus - Блог</h1>
+      <h1 className="d-none">Блог Mac Plus</h1>
 
       <nav className="breadcrumb-nav">
         <div className="container">
@@ -85,7 +91,7 @@ export default function Classic({posts}) {
                 }
               </div>
 
-              <BlogPagination fullPath={router.asPath} totalPage={totalPage}/>
+              <BlogPagination fullPath="/blog" totalPage={totalPage}/>
             </div>
           </div>
         </div>

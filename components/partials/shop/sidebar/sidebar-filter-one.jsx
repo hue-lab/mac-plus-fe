@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import ALink from '~/components/features/custom-link';
 import Card from '~/components/features/accordion/card';
 import CustomPriceInput from '~/components/partials/shop/sidebar/custom-number-input';
-import Head from 'next/head';
+import { pagePath } from '~/utils';
+import { buildFilterNavigation, toggleFilterOption } from '~/utils/catalogue-filters';
 
-export default function SidebarFilterOne({ type = 'left', isFeatured = false, filters = [], filterObject }) {
+export default function SidebarFilterOne({ type = 'left', isFeatured = false, filters = [], filterObject = {}, basePath = '', allowedSeoUrls = [] }) {
   const router = useRouter();
   const { catalogue, ...query } = router.query;
-  const catalogueUrl = catalogue.join('/');
-  const data = null;
+  const catalogueUrl = Array.isArray(catalogue) ? catalogue.join('/') : catalogue || '';
   const loading = false;
   let timerId;
-  const [isMultipleFilters, setIsMultipleFilters] = useState(false);
+  const allowedSeoUrlsSet = useMemo(() => new Set(allowedSeoUrls || []), [allowedSeoUrls]);
 
   useEffect(() => {
     window.addEventListener('resize', hideSidebar);
@@ -25,56 +25,39 @@ export default function SidebarFilterOne({ type = 'left', isFeatured = false, fi
     return (typeof catalogueUrl === 'string' ? router.pathname.replace('[...catalogue]', catalogueUrl) : router.pathname)?.split('/page-is-')[0];
   };
 
-  const advancedPathname = (key, value) => {
-    const filterObjectClone = Object.assign({}, filterObject);
-    if (filterObjectClone.hasOwnProperty(key)) {
-      const keySet = new Set(filterObjectClone[key]);
-      if (keySet.has(value)) {
-        keySet.delete(value);
-      } else {
-        keySet.add(value);
-      }
-      if (keySet.size) {
-        filterObjectClone[key] = Array.from(keySet);
-      } else {
-        delete filterObjectClone[key];
-      }
-    } else {
-      filterObjectClone[key] = [value];
-    }
-    const filterArraySorted = Object.entries(filterObjectClone).sort((a, b) => {
-      return a[0] > b[0] ? 1 : 0;
-    });
-    const basePath = getPathname().split('/filter')[0];
-    const path = filterArraySorted.length ? `${basePath}/filter` : basePath;
-    return filterArraySorted.reduce((acc, [key, value]) => {
-      acc = acc.concat(`/${key}-is-${value.sort().join('-or-')}`);
-      return acc;
-    }, path);
+  const resolvedBasePath = basePath || getPathname().split('/filter')[0];
+
+  const getFilterNav = (key, value) => {
+    const nextFilters = toggleFilterOption(filterObject, key, value);
+    return buildFilterNavigation(resolvedBasePath, nextFilters, query, allowedSeoUrlsSet);
+  };
+
+  const pushFilterNav = (nav) => {
+    router.push({ pathname: nav.pathname, query: nav.query }, undefined, { scroll: false });
   };
 
   const filterByPrice = (filterPrice) => {
-    const urlSegments = getPathname().split('?');
-    let url = urlSegments[0];
-    const arr = Object.entries(query)?.map(([key, value]) => `${key}=${value}`) || [];
+    const nextQuery = { ...query };
+    delete nextQuery.min_price;
+    delete nextQuery.max_price;
     if (filterPrice?.min) {
-      arr.push(`min_price=${filterPrice.min}`);
+      nextQuery.min_price = filterPrice.min;
     }
     if (filterPrice?.max) {
-      arr.push(`max_price=${filterPrice.max}`);
+      nextQuery.max_price = filterPrice.max;
     }
-    url = url + (arr.length ? '?' : '') + arr.join('&');
-    router.push(url);
+    router.push({ pathname: getPathname(), query: nextQuery }, undefined, { scroll: false });
   };
 
-  const containsAttrInUrl = (type, value) => {
-    const currentQueries = query[type] ? query[type].split(',') : [];
-    return currentQueries && currentQueries.includes(value);
+  const containsAttrInUrl = (attrKey, value) => {
+    const currentQueries = query[attrKey] ? String(query[attrKey]).split(',') : [];
+    return currentQueries && currentQueries.includes(String(value));
   };
 
-  const getUrlForAttrs = (type, value) => {
-    let currentQueries = query[type] ? query[type].split(',') : [];
-    currentQueries = containsAttrInUrl(type, value) ? currentQueries.filter((item) => item !== value) : [...currentQueries, value];
+  const getUrlForAttrs = (attrKey, value) => {
+    const strVal = String(value);
+    let currentQueries = query[attrKey] ? String(query[attrKey]).split(',') : [];
+    currentQueries = containsAttrInUrl(attrKey, strVal) ? currentQueries.filter((item) => item !== strVal) : [...currentQueries, strVal];
     return currentQueries.join(',');
   };
 
@@ -110,17 +93,32 @@ export default function SidebarFilterOne({ type = 'left', isFeatured = false, fi
     document.querySelector('body').classList.remove(`${type === 'left' || type === 'off-canvas' || type === 'boxed' || type === 'banner' ? 'sidebar-active' : 'right-sidebar-active'}`);
   };
 
-  function getActiveFiltersCount() {
-    return Object.values(filterObject).reduce((count, value) => count + (value && value.length ? value.length : 0), 0);
-  }
+  const renderFilterOption = (filterKey, optionKey, label, className = '') => {
+    const nav = getFilterNav(filterKey, optionKey);
+    if (nav.shouldRenderLink) {
+      return (
+        <ALink className={className || undefined} scroll={false} href={{ pathname: nav.pathname, query: nav.query }}>
+          {label}
+        </ALink>
+      );
+    }
+    return (
+      <button
+        type="button"
+        className={`filter-option-btn${className ? ` ${className}` : ''}`}
+        onClick={() => pushFilterNav(nav)}
+      >
+        {label}
+      </button>
+    );
+  };
 
-  useEffect(() => {
-    setIsMultipleFilters(getActiveFiltersCount() > 1);
-  }, [filterObject]);
+  const cleanQuery = {};
+  if (query.grid) cleanQuery.grid = query.grid;
+  if (query.type) cleanQuery.type = query.type;
 
   return (
     <>
-      <Head>{isMultipleFilters && <meta name="robots" content="noindex" />}</Head>
       <aside className={`col-lg-3 shop-sidebar skeleton-body ${type === 'off-canvas' ? '' : 'sidebar-fixed sticky-sidebar-wrapper'} ${type === 'off-canvas' || type === 'boxed' ? '' : 'sidebar-toggle-remain'} ${type === 'left' || type === 'off-canvas' || type === 'boxed' || type === 'banner' ? 'sidebar' : 'right-sidebar'}`}>
         <div className="sidebar-overlay" onClick={hideSidebar}></div>
         {type === 'boxed' || type === 'banner' ? (
@@ -146,7 +144,7 @@ export default function SidebarFilterOne({ type = 'left', isFeatured = false, fi
                     Filter
                     {type === 'left' || type === 'off-canvas' ? <i className="d-icon-arrow-left"></i> : <i className="d-icon-arrow-right"></i>}
                   </a>
-                  <ALink href={{ pathname: getPathname(), query: { grid: query.grid, type: router.query.type ? router.query.type : null } }} scroll={false} className="filter-clean">
+                  <ALink href={{ pathname: pagePath(resolvedBasePath), query: cleanQuery }} scroll={false} className="filter-clean">
                     Очистить
                   </ALink>
                 </div>
@@ -172,9 +170,7 @@ export default function SidebarFilterOne({ type = 'left', isFeatured = false, fi
                       <Card type="parse" expanded={true}>
                         <ul className="filter-items">
                           <li className={filterObject[item.code || item._id]?.includes('true') ? 'active' : ''} key={index}>
-                            <ALink className="font-weight-bold" scroll={false} href={{ pathname: advancedPathname(item.code || item._id, 'true'), query: { ...query } }}>
-                              {item.name}
-                            </ALink>
+                            {renderFilterOption(item.code || item._id, 'true', item.name, 'font-weight-bold')}
                           </li>
                         </ul>
                       </Card>
@@ -184,23 +180,37 @@ export default function SidebarFilterOne({ type = 'left', isFeatured = false, fi
                       <Card title={`<div style="color: #222;" class='widget-title'>${item.name}<span class='toggle-btn p-0 parse-content'></span></div>`} type="parse" expanded={false}>
                         {item.type === 'NUMBER_SELECT' && (
                           <ul className="widget-body filter-items">
-                            {(item.options || []).map((option, index) => (
-                              <li className={containsAttrInUrl(item.code || item._id, option) ? 'active' : ''} key={index}>
-                                <ALink scroll={false} href={{ pathname: getPathname(), query: { ...query, [item.code || item._id]: getUrlForAttrs(item.code || item._id, option) } }}>
-                                  {option} {item.units}
-                                </ALink>
-                              </li>
-                            ))}
+                            {(item.options || []).map((option, optIdx) => {
+                              const attrKey = item.code || item._id;
+                              return (
+                                <li className={containsAttrInUrl(attrKey, option) ? 'active' : ''} key={optIdx}>
+                                  <button
+                                    type="button"
+                                    className="filter-option-btn"
+                                    onClick={() => {
+                                      const nextVal = getUrlForAttrs(attrKey, option);
+                                      const nextQuery = { ...query };
+                                      if (nextVal) {
+                                        nextQuery[attrKey] = nextVal;
+                                      } else {
+                                        delete nextQuery[attrKey];
+                                      }
+                                      router.push({ pathname: getPathname(), query: nextQuery }, undefined, { scroll: false });
+                                    }}
+                                  >
+                                    {option} {item.units}
+                                  </button>
+                                </li>
+                              );
+                            })}
                           </ul>
                         )}
 
                         {['STRING_SELECT', 'STRING_MULTI_SELECT'].includes(item.type) && (
                           <ul className="widget-body filter-items">
-                            {(item.options || []).map((option, index) => (
-                              <li className={filterObject[item.code || item._id]?.includes(option.key) ? 'active' : ''} key={index}>
-                                <ALink scroll={false} href={{ pathname: advancedPathname(item.code || item._id, option.key), query: { ...query } }}>
-                                  {option.value}
-                                </ALink>
+                            {(item.options || []).map((option, optIdx) => (
+                              <li className={filterObject[item.code || item._id]?.includes(option.key) ? 'active' : ''} key={optIdx}>
+                                {renderFilterOption(item.code || item._id, option.key, option.value)}
                               </li>
                             ))}
                           </ul>

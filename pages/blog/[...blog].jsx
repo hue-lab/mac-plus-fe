@@ -17,9 +17,13 @@ export async function getServerSideProps({params, resolvedUrl, req, res}) {
 
   try {
     if (/^page-is-[1-9]\d*$/.test(slug)) {
-      const posts = await getArticles(Number(slug.slice('page-is-'.length)), 8);
+      const page = Number(slug.slice('page-is-'.length));
+      if (page === 1) {
+        return {redirect: {destination: '/blog/', permanent: true}};
+      }
+      const posts = await getArticles(page, 8);
       if (!posts?.data?.length) return {notFound: true};
-      return redirect() || {props: {type: 'posts', posts, fullPath}};
+      return redirect() || {props: {type: 'posts', posts, fullPath, page}};
     }
     const post = await getArticleBySlug(slug);
     if (!post || post.statusCode === 404 || post.hidden) return {notFound: true};
@@ -35,12 +39,12 @@ export async function getServerSideProps({params, resolvedUrl, req, res}) {
   }
 }
 
-export default function GenericBlog({type, post, posts, description, faq, fullPath}) {
+export default function GenericBlog({type, post, posts, description, faq, fullPath, page = 1}) {
   useEffect(() => {
     window.scrollTo({top: 0, behavior: "smooth"});
   }, [fullPath]);
 
   return type === 'post'
     ? <PostSingle post={post} description={description} faq={faq} fullPath={fullPath}/>
-    : <PostList fullPath={fullPath} posts={posts}/>;
+    : <PostList fullPath={fullPath} posts={posts} page={page}/>;
 }

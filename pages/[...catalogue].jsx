@@ -8,9 +8,15 @@ import { getFieldsObject } from "~/utils/endpoints/fields";
 import Category from "~/components/items/category";
 import { pagePath, parseFilterString } from "~/utils";
 import CyrillicToTranslit from "cyrillic-to-translit-js";
-import {getSeoByUrl} from "~/utils/endpoints/seo";
-import {isTemporaryApiError} from "~/utils/endpoints/fetch-json";
-import {prepareSeoContent} from "~/utils/seo-content";
+import { getSeoByUrl, getSeoUrls } from "~/utils/endpoints/seo";
+import { isTemporaryApiError } from "~/utils/endpoints/fetch-json";
+import { prepareSeoContent } from "~/utils/seo-content";
+import {
+  getCategoryAllowedSeoUrls,
+  isAllowedChpuPath,
+  isSingleFilterObject,
+  parseQueryFilters,
+} from "~/utils/catalogue-filters";
 
 const legacyModelPaths = new Map([
   ['iphone-duo', 'iphone/iphone-duo'],
@@ -41,11 +47,33 @@ async function loadCatalogue({ query, params, resolvedUrl, req }) {
   const pathSegments = fullPath.split("/filter/");
   const page = parseInt(fullPath.split("/page-is-")[1] || 1);
   const filterString = pathSegments[1]?.split("/page-is-")[0] || null;
-  const filterObject = parseFilterString(filterString);
+  const chpuFilterObject = parseFilterString(filterString);
   const path = pathSegments[0].split("/page-is-")[0];
+  const suffix = fullPath.slice(path.length);
+  if (suffix && !/^(?:\/filter\/[^/]+(?:\/[^/]+)*?)?(?:\/page-is-[1-9]\d*)?$/.test(suffix)) {
+    return { notFound: true };
+  }
   const modelSlug = path.split('/', 1)[0];
   const movedModel = legacyModelPaths.get(modelSlug.toLowerCase());
   const lookupPath = movedModel ? movedModel + path.slice(modelSlug.length) : path;
+  let seoUrlsSet = null;
+  if (filterString) {
+    if (Object.keys(chpuFilterObject).length !== filterString.split("/").length) {
+      return { notFound: true };
+    }
+    if (!isSingleFilterObject(chpuFilterObject)) {
+      seoUrlsSet = await getSeoUrls();
+      const leafSlug = path.split('/').pop();
+      const allowed = isAllowedChpuPath(seoUrlsSet, [
+        `/${path}/filter/${filterString}`,
+        `/${lookupPath}/filter/${filterString}`,
+        leafSlug && leafSlug !== path ? `/${leafSlug}/filter/${filterString}` : null,
+      ]);
+      if (!allowed) {
+        return { notFound: true };
+      }
+    }
+  }
   const searchValue = path === "shop" && typeof search === "string" ? search : null;
   const item = path === "shop"
     ? { name: "Все товары", title: "Каталог техники Apple в Минске" }
@@ -100,7 +128,12 @@ async function loadCatalogue({ query, params, resolvedUrl, req }) {
     } };
   }
 
-  const filters = await getFilters(item._id) || [];
+  const [filtersRaw, resolvedSeoUrlsSet] = await Promise.all([
+    getFilters(item._id),
+    seoUrlsSet ? Promise.resolve(seoUrlsSet) : getSeoUrls(),
+  ]);
+  const filters = filtersRaw || [];
+  seoUrlsSet = resolvedSeoUrlsSet;
   const filtersPairs = filters.reduce((filterAcc, filterCurr) => {
     const optionsArr = [];
     const filterKey = filterCurr.code || filterCurr._id;
@@ -124,16 +157,28 @@ async function loadCatalogue({ query, params, resolvedUrl, req }) {
     filterCurr.options = optionsArr;
     return filterAcc;
   }, Object.create(null));
-  const suffix = fullPath.slice(path.length);
-  if (suffix && !/^(?:\/filter\/[^/]+(?:\/[^/]+)*?)?(?:\/page-is-[1-9]\d*)?$/.test(suffix)) {
-    return { notFound: true };
-  }
-  if (filterString && (Object.keys(filterObject).length !== filterString.split("/").length ||
-    Object.entries(filterObject).some(([key, values]) =>
+  if (filterString && (Object.keys(chpuFilterObject).length !== filterString.split("/").length ||
+    Object.entries(chpuFilterObject).some(([key, values]) =>
       !Object.hasOwn(filtersPairs, key) || values.some((value) => !Object.hasOwn(filtersPairs[key].valuesPairs, value))
     ))) return { notFound: true };
   const redirectResult = redirect();
   if (redirectResult) return redirectResult;
+
+  const rawQueryFilterObject = parseQueryFilters(query);
+  const hasQueryFilters = Object.keys(rawQueryFilterObject).length > 0;
+  const filterObject = {};
+  for (const [key, values] of Object.entries(chpuFilterObject)) {
+    filterObject[key] = [...values];
+  }
+  for (const [key, values] of Object.entries(rawQueryFilterObject)) {
+    if (!Object.hasOwn(filtersPairs, key)) continue;
+    const validValues = values.filter((value) => Object.hasOwn(filtersPairs[key].valuesPairs, value));
+    if (validValues.length) {
+      filterObject[key] = [...new Set([...(filterObject[key] || []), ...validValues])];
+    }
+  }
+  const basePath = route?.publicPath || lookupPath;
+  const allowedSeoUrls = getCategoryAllowedSeoUrls(seoUrlsSet, basePath, route?.sourcePath);
   const filtersCodes = (filters || []).map((filterItem) => {
     return filterItem.code || filterItem._id;
   });
@@ -244,12 +289,14 @@ async function loadCatalogue({ query, params, resolvedUrl, req }) {
     filterObject: filterObject,
     filterLabel,
     fullPath: fullPath,
+    basePath,
+    allowedSeoUrls,
     mainSeo: { ...seoMainMeta, content: html },
     seoFields,
     searchValue,
     faq,
-    isShop: path === "shop" && !suffix && !searchValue,
-    noindex: Boolean(item.isHidden || searchValue || sortby || min_price || max_price),
+    isShop: path === "shop" && !suffix && !searchValue && !hasQueryFilters,
+    noindex: Boolean(item.isHidden || searchValue || sortby || min_price || max_price || hasQueryFilters),
   } };
 }
 
@@ -265,6 +312,8 @@ export default function GenericCatalogueItem({
   filterObject,
   filterLabel,
   fullPath,
+  basePath,
+  allowedSeoUrls,
   mainSeo,
   seoFields,
   searchValue,
@@ -291,6 +340,8 @@ export default function GenericCatalogueItem({
       category={data}
       filterObject={filterObject}
       fullPath={fullPath}
+      basePath={basePath}
+      allowedSeoUrls={allowedSeoUrls}
       filterLabel={filterLabel}
       seoFields={seoFields}
       mainSeo={mainSeo}

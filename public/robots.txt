@@ -9,6 +9,8 @@ Disallow: /*?sortby=
 Disallow: /*?per_page=
 Disallow: /*?type=list
 Disallow: /*?type=grid
+Disallow: /*?f_
+Disallow: /*&f_
 
 User-agent: Googlebot
 Disallow: /*utm_
@@ -21,6 +23,8 @@ Disallow: /*?sortby=
 Disallow: /*?per_page=
 Disallow: /*?type=list
 Disallow: /*?type=grid
+Disallow: /*?f_
+Disallow: /*&f_
 
 Host: https://macplus.by
 

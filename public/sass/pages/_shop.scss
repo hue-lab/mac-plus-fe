@@ -419,7 +419,8 @@
 
 }
 
-.filter-items a::before {
+.filter-items a::before,
+.filter-items button.filter-option-btn::before {
   content: '';
   position: absolute;
   border: 1px solid variables.$grey-color;

@@ -390,14 +390,26 @@
     border-bottom: 1px solid variables.$border-color-light;
   }
 
-  a {
+  a,
+  button.filter-option-btn {
     position: relative;
     display: block;
     &:hover {
       color: variables.$primary-color;
     }
   }
-  .active > a::before {
+  button.filter-option-btn {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .active > a::before,
+  .active > button.filter-option-btn::before {
     content: "\f00c";
     color: #fff;
     background-color: variables.$dark-color;
@@ -437,6 +449,7 @@
   }
   //
   .active a,
+  .active button.filter-option-btn,
   .show > a {
     color: variables.$primary-color;
 

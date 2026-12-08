@@ -5,27 +5,33 @@ import PostOne from "~/components/features/post/post-one";
 import BlogPagination from "~/components/features/blog-pagination";
 import Head from "next/head";
 
-export default function PostList({posts, fullPath}) {
+export default function PostList({posts, fullPath, page = 1}) {
   const router = useRouter();
   const query = router.query;
   const showingCount = 8;
   const loading = false;
   const [perPage, setPerPage] = useState(showingCount);
   const totalPage = posts?.data ? parseInt(posts.metadata.lastPage) : 1;
+  const pageSuffix = page > 1 ? ` — страница ${page}` : '';
+  const blogTitle = `Блог Mac Plus — обзоры, новости и советы по технике Apple${pageSuffix}`;
+  const blogDescription = `Статьи, обзоры и полезные советы по выбору и использованию техники Apple в блоге Mac Plus.${page > 1 ? ` Страница ${page}.` : ''}`;
 
   return (
     <main className="main skeleton-body">
       <Head>
-        <title>Mac Plus | Блог</title>
+        <title>{blogTitle}</title>
+        <meta property="og:title" content={blogTitle}/>
+        <meta name="description" content={blogDescription}/>
+        <meta property="og:description" content={blogDescription}/>
       </Head>
 
-      <h1 className="d-none">Mac Plus - Блог</h1>
+      <h1 className="d-none">{`Блог Mac Plus${page > 1 ? `, страница ${page}` : ''}`}</h1>
 
       <nav className="breadcrumb-nav">
         <div className="container">
           <ul className="breadcrumb">
             <li><ALink href="/"><i className="d-icon-home"></i></ALink></li>
-            <li><ALink href="#" className="active">Блог</ALink></li>
+            <li><ALink href="/blog/" className="active">Блог</ALink></li>
           </ul>
         </div>
       </nav>

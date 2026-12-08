@@ -11,7 +11,7 @@ import InlineSVG from "react-inlinesvg";
 import {chevronForwardOutlineIcon} from "~/icons/chevron-forward-outline";
 import {homeOutlineIcon} from "~/icons/home-outline";
 
-export default function Category({ banner, products, filters, category, page, filterObject, filterLabel, fullPath, mainSeo, seoFields, searchValue, faq, isShop, noindex }) {
+export default function Category({ banner, products, filters, category, page, filterObject, filterLabel, fullPath, basePath, allowedSeoUrls, mainSeo, seoFields, searchValue, faq, isShop, noindex }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { asPath } = useRouter();
   useEffect(() => {
@@ -102,7 +102,7 @@ export default function Category({ banner, products, filters, category, page, fi
           </ul>
 
           <div className="row gutter-lg main-content-wrap">
-            <SidebarFilterOne filters={filters} type="banner" filterObject={filterObject} />
+            <SidebarFilterOne filters={filters} type="banner" filterObject={filterObject} basePath={basePath} allowedSeoUrls={allowedSeoUrls} />
 
             <div className="col-lg-9 main-content">
               {banner?.media && (
