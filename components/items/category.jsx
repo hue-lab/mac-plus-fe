@@ -68,10 +68,10 @@ export default function Category({ banner, products, filters, category, page, fi
     <main className="main bt-lg-none shop">
       <Head>
         <title>{interpolatedTitle}</title>
-        <meta property="og:title" content={interpolatedTitle} />
-        <meta name="description" content={interpolatedDescription} />
-        <meta property="og:description" content={interpolatedDescription} />
-        <meta name="keywords" content={(mainSeo?.keywords || category.keywords || []).join(', ')} />
+        <meta property="og:title" key="og:title" content={interpolatedTitle} />
+        <meta name="description" key="description" content={interpolatedDescription} />
+        <meta property="og:description" key="og:description" content={interpolatedDescription} />
+        <meta name="keywords" key="keywords" content={(mainSeo?.keywords || category.keywords || []).join(', ')} />
         {noindex && <meta name="robots" content="noindex" />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(jsonLd, breadcrumbs, showContent && faq) }} />
       </Head>

@@ -20,9 +20,9 @@ export default function PostList({posts, fullPath, page = 1}) {
     <main className="main skeleton-body">
       <Head>
         <title>{blogTitle}</title>
-        <meta property="og:title" content={blogTitle}/>
-        <meta name="description" content={blogDescription}/>
-        <meta property="og:description" content={blogDescription}/>
+        <meta property="og:title" key="og:title" content={blogTitle}/>
+        <meta name="description" key="description" content={blogDescription}/>
+        <meta property="og:description" key="og:description" content={blogDescription}/>
       </Head>
 
       <h1 className="d-none">{`Блог Mac Plus${page > 1 ? `, страница ${page}` : ''}`}</h1>
