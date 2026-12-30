@@ -221,4 +221,53 @@ App.getInitialProps = async ({Component, ctx}) => {
   };
 };
 
-export default wrapper.withRedux(App);
+const maintenanceMode = true;
+
+function Maintenance() {
+  return (
+    <>
+      <Head>
+        <title>Скоро вернёмся — Mac Plus</title>
+      </Head>
+      <main>
+        <img src="/images/home/logo.png" width="154" height="38" alt="Mac Plus" />
+        <h1>Скоро вернёмся</h1>
+        <p>Мы обновляем сайт. Приём заказов временно приостановлен.</p>
+      </main>
+      <style jsx>{`
+        main {
+          min-height: 100vh;
+          min-height: 100svh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 32px 20px;
+          text-align: center;
+          background: radial-gradient(ellipse at top, #e8f7ef, #fff 70%);
+          font-family: system-ui, sans-serif;
+        }
+        h1 {
+          margin: 40px 0 16px;
+          font-size: clamp(32px, 7vw, 72px);
+          letter-spacing: -0.045em;
+          line-height: 1.1;
+          color: #10291f;
+        }
+        p {
+          max-width: 400px;
+          margin: 0;
+          font-size: clamp(17px, 3vw, 20px);
+          line-height: 1.5;
+          color: #485e55;
+          text-wrap: balance;
+        }
+      `}</style>
+    </>
+  );
+}
+
+// Skip storefront data loaders, including checkout, during maintenance.
+Maintenance.getInitialProps = async () => ({pageProps: {}});
+
+export default maintenanceMode ? Maintenance : wrapper.withRedux(App);
